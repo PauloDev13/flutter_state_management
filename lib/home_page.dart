@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:state_management/pokemon_state.dart';
 import 'package:state_management/pokemon_store.dart';
 
 class HomePageState extends StatelessWidget {
@@ -13,23 +14,23 @@ class HomePageState extends StatelessWidget {
         Widget body = Container();
         final state = store.state;
 
-        if (state.isLoading) {
+        if (state is LoadingPokemonState) {
           body = const Center(child: CircularProgressIndicator());
-        } else if (state.error.isNotEmpty) {
+        } else if (state is ErrorPokemonState) {
           body = Center(
             child: ElevatedButton(
               onPressed: store.getPokemons,
-              child: Text(state.error),
+              child: Text(state.message),
             ),
           );
-        } else if (state.pokemons.isEmpty) {
+        } else if (state is EmptyPokemonState) {
           body = Center(
             child: ElevatedButton(
               onPressed: store.getPokemons,
               child: const Text('Toque aqui'),
             ),
           );
-        } else {
+        } else if (state is GettedPokemonState) {
           body = ListView.builder(
             itemCount: state.pokemons.length,
             itemBuilder: (context, index) {

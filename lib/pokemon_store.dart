@@ -4,18 +4,18 @@ import 'package:state_management/pokemon_state.dart';
 
 class PokemonStore extends ChangeNotifier {
   final service = PokemonService();
-  var state = PokemonState.empty();
+  PokemonState state = EmptyPokemonState();
 
   getPokemons() async {
-    state = state.copyWith(error: '', isLoading: true);
+    state = LoadingPokemonState();
     notifyListeners();
 
     try {
       final pokemons = await service.fetchAll();
-      state = state.copyWith(isLoading: false, pokemons: pokemons);
+      state = GettedPokemonState(pokemons);
       notifyListeners();
     } catch (e) {
-      state = state.copyWith(error: e.toString());
+      state = ErrorPokemonState(e.toString());
       notifyListeners();
     }
   }
