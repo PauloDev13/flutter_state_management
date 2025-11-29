@@ -1,26 +1,21 @@
 import 'package:flutter/cupertino.dart';
-import 'package:state_management/pokemon_model.dart';
 import 'package:state_management/pokemon_service.dart';
+import 'package:state_management/pokemon_state.dart';
 
 class PokemonStore extends ChangeNotifier {
   final service = PokemonService();
-
-  var isLoading = false;
-  var error = '';
-  var pokemons = <Pokemon>[];
+  var state = PokemonState.empty();
 
   getPokemons() async {
-    isLoading = true;
-    error = '';
+    state = state.copyWith(error: '', isLoading: true);
     notifyListeners();
 
     try {
       final pokemons = await service.fetchAll();
-      this.pokemons = pokemons;
-      isLoading = false;
+      state = state.copyWith(isLoading: false, pokemons: pokemons);
       notifyListeners();
     } catch (e) {
-      error = e.toString();
+      state = state.copyWith(error: e.toString());
       notifyListeners();
     }
   }

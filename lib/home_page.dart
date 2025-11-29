@@ -11,16 +11,18 @@ class HomePageState extends StatelessWidget {
       listenable: store,
       builder: (context, child) {
         Widget body = Container();
-        if (store.isLoading) {
+        final state = store.state;
+
+        if (state.isLoading) {
           body = const Center(child: CircularProgressIndicator());
-        } else if (store.error.isNotEmpty) {
+        } else if (state.error.isNotEmpty) {
           body = Center(
             child: ElevatedButton(
               onPressed: store.getPokemons,
-              child: Text(store.error),
+              child: Text(state.error),
             ),
           );
-        } else if (store.pokemons.isEmpty) {
+        } else if (state.pokemons.isEmpty) {
           body = Center(
             child: ElevatedButton(
               onPressed: store.getPokemons,
@@ -29,9 +31,9 @@ class HomePageState extends StatelessWidget {
           );
         } else {
           body = ListView.builder(
-            itemCount: store.pokemons.length,
+            itemCount: state.pokemons.length,
             itemBuilder: (context, index) {
-              final pokemon = store.pokemons[index];
+              final pokemon = state.pokemons[index];
               return ListTile(title: Text(pokemon.name));
             },
           );
