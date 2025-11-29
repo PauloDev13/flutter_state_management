@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:state_management/pokemon_model.dart';
-import 'package:state_management/pokemon_service.dart';
+import 'package:state_management/pokemon_store.dart';
 
 class HomePageState extends StatefulWidget {
   const HomePageState({super.key});
@@ -10,52 +9,40 @@ class HomePageState extends StatefulWidget {
 }
 
 class _HomePageStateState extends State<HomePageState> {
-  final service = PokemonService();
+  final store = PokemonStore();
 
-  var isLoading = false;
-  var error = '';
-  var pokemons = <Pokemon>[];
-
-  getPokemons() async {
-    setState(() {
-      isLoading = true;
-      error = '';
+  @override
+  void initState() {
+    super.initState();
+    store.addListener(() {
+      setState(() {});
     });
-
-    try {
-      final pokemons = await service.fetchAll();
-      setState(() {
-        this.pokemons = pokemons;
-        isLoading = false;
-      });
-    } catch (e) {
-      setState(() {
-        error = e.toString();
-      });
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     Widget body = Container();
-    if (isLoading) {
+    if (store.isLoading) {
       body = const Center(child: CircularProgressIndicator());
-    } else if (error.isNotEmpty) {
-      body = Center(
-        child: ElevatedButton(onPressed: getPokemons, child: Text(error)),
-      );
-    } else if (pokemons.isEmpty) {
+    } else if (store.error.isNotEmpty) {
       body = Center(
         child: ElevatedButton(
-          onPressed: getPokemons,
+          onPressed: store.getPokemons,
+          child: Text(store.error),
+        ),
+      );
+    } else if (store.pokemons.isEmpty) {
+      body = Center(
+        child: ElevatedButton(
+          onPressed: store.getPokemons,
           child: const Text('Toque aqui'),
         ),
       );
     } else {
       body = ListView.builder(
-        itemCount: pokemons.length,
+        itemCount: store.pokemons.length,
         itemBuilder: (context, index) {
-          final pokemon = pokemons[index];
+          final pokemon = store.pokemons[index];
           return ListTile(title: Text(pokemon.name));
         },
       );
